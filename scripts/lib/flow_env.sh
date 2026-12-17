@@ -71,7 +71,7 @@ set -e
 _fe_find OPENRAM_DIR "OpenRAM" \
     "Clona OpenRAM (p.ej. git clone https://github.com/VLSIDA/OpenRAM) o exporta OPENRAM_DIR." \
     "$REPO_DIR/../OpenRAM" "$REPO_DIR/OpenRAM" \
-    "$HOME/OpenRAM" "$HOME/openram" "$HOME/Universidad/Doctorado/OpenRAM"
+    "$HOME/OpenRAM" "$HOME/openram"
 
 # --- PDK root (contiene sky130A/libs.tech) -------------------------------------
 if [[ -z "${PDK_ROOT:-}" ]]; then
@@ -114,7 +114,7 @@ if [[ "${1:-}" != "--openram-only" ]]; then
     _fe_find XHEEP_DIR "x-heep" \
         "Clona x-heep o exporta XHEEP_DIR." \
         "$REPO_DIR/../x-heep" "$REPO_DIR/x-heep" \
-        "$HOME/x-heep" "$HOME/Universidad/Doctorado/x-heep" || true
+        "$HOME/x-heep" || true
 fi
 
 # --- OpenROAD-flow-scripts (para OpenROAD) --------------------------------------

@@ -88,7 +88,8 @@ for l in "${LIBS[@]}"; do [ -f "$l" ] || { log "ERROR: no existe la liberty: $l"
 OPENROAD="${OPENROAD:-openroad}"
 if ! command -v "$OPENROAD" >/dev/null 2>&1; then
     log "ERROR: openroad no esta en el PATH."
-    log "  Ejemplo: export OPENROAD=/home/joselu/tools/flow/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
+    log "  Ejemplo: export OPENROAD=<ORFS_DIR>/tools/install/OpenROAD/bin/openroad"
+    log "  (ORFS_DIR = OpenROAD-flow-scripts; ver scripts/lib/flow_env.sh)"
     exit 1
 fi
 log "    Netlist : $NETLIST"

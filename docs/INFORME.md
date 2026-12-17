@@ -114,27 +114,28 @@ Estos valores sirven como referencia para validar las macros generadas (sección
 
 ---
 
-## 3. Entorno de herramientas (estado en esta máquina)
+## 3. Entorno de herramientas
 
-### 3.1 Herramientas ya instaladas
+### 3.1 Herramientas del flujo
 
-| Herramienta | Ruta | Versión/Notas |
+| Herramienta | Ubicación | Versión/Notas |
 |---|---|---|
-| OpenRAM | `../OpenRAM` | v1.2.50 (incluye soporte sky130) |
-| PDK OpenRAM | `/home/joselu/tools/openram-pdk` | `sky130A`, `sky130B` (open_pdks), `sky130_fd_bd_sram`, `skywater-pdk` |
-| PDK repo (referencia usuario) | `../skywater130` | Contiene `sky130/` (pcells, circuits, routing de OpenRAM) |
-| Yosys | `.../OpenROAD-flow-scripts/tools/install/yosys/bin` | 0.68+ |
-| OpenROAD (incl. OpenSTA) | `.../OpenROAD-flow-scripts/tools/install/OpenROAD/bin` | 26Q4-30 |
-| Plataforma ORFS sky130hd | `.../flow/platforms/sky130hd` | lib `sky130_fd_sc_hd__tt_025C_1v80.lib`, LEF, GDS |
-| Plataforma ORFS sky130ram | `.../flow/platforms/sky130ram` | Macros OpenRAM de referencia (1rw1r) |
-| Verilator | `/home/joselu/tools/verilator/bin` | Simulación |
-| sv2v | `/home/joselu/tools/flow/sv2v/bin` | Conversión SV→Verilog (en PATH) |
-| Toolchain RISC-V | `/home/joselu/tools/risc-v` (`riscv32-corev-elf`) | `RISCV_XHEEP` ya exportada |
-| fst2vcd / gtkwave | `/usr/bin` | Conversión FST→VCD para OpenSTA |
-| KLayout | `/home/joselu/tools/flow/klayout` | Visualización GDS |
-| venv X-HEEP | `../x-heep/.venv` | **Creado durante este trabajo** (fusesoc 0.2.dev3, edalize fork x-heep) |
+| OpenRAM | `$OPENRAM_DIR` | v1.2.50 (incluye soporte sky130) |
+| PDK sky130 | `$PDK_ROOT` | `sky130A`, `sky130B` (open_pdks), `sky130_fd_bd_sram`, `skywater-pdk` |
+| Yosys | `$ORFS/tools/install/yosys/bin` | 0.68+ |
+| OpenROAD (incl. OpenSTA) | `$ORFS/tools/install/OpenROAD/bin` | 26Q4-30 |
+| Plataforma ORFS sky130hd | `$ORFS/flow/platforms/sky130hd` | lib `sky130_fd_sc_hd__tt_025C_1v80.lib`, LEF, GDS |
+| Plataforma ORFS sky130ram | `$ORFS/flow/platforms/sky130ram` | Macros OpenRAM de referencia (1rw1r) |
+| Verilator | en el PATH | Simulación (build desde fuente o paquete de la distro) |
+| sv2v | en el PATH | Conversión SV→Verilog (build propio; ver §8 sobre versiones) |
+| Toolchain RISC-V | `RISCV_XHEEP` | `riscv32-corev-elf` (la instala el flujo de x-heep) |
+| fst2vcd / gtkwave | en el PATH | Conversión FST→VCD para OpenSTA |
+| KLayout | en el PATH | Visualización GDS |
+| venv X-HEEP | `$XHEEP/.venv` | fusesoc 0.2.dev3 + edalize (fork de x-heep); lo crea `make venv` |
 
-### 3.2 Herramientas faltantes (requieren `sudo`; sólo para la fase 2 completa)
+Las rutas las resuelve automáticamente `scripts/lib/flow_env.sh` (ver §3.3).
+
+### 3.2 Herramientas adicionales (sólo para la fase 2 completa; requieren `sudo`)
 
 | Herramienta | Uso | Instalación |
 |---|---|---|
@@ -142,24 +143,30 @@ Estos valores sirven como referencia para validar las macros generadas (sección
 | `ngspice` 36 | Characterización de timings/potencia del macro | `sudo apt-get install -y ngspice` |
 | `netgen` | Comparación LVS | `sudo apt-get install -y netgen` (o compilar) |
 
-Alternativa sin sudo: imagen Docker de OpenRAM (`../OpenRAM/docker/Dockerfile`), que incluye
+Alternativa sin sudo: imagen Docker de OpenRAM (`$OPENRAM_DIR/docker/Dockerfile`), que incluye
 magic, ngspice, netgen y klayout.
 
 ### 3.3 Variables de entorno clave
 
+**Convención de rutas de los ejemplos:** `$BASE` = raíz del repo (`mem_compilation`),
+`$XHEEP` = checkout de x-heep, `$ORFS` = OpenROAD-flow-scripts, `$OPENRAM_DIR` =
+checkout de OpenRAM, `$PDK_ROOT` = raíz del PDK sky130 (contiene `sky130A/libs.tech`).
+Los scripts del repo resuelven estas rutas automáticamente (`scripts/lib/flow_env.sh`);
+hace falta exportarlas solo para comandos manuales, p. ej.:
+
 ```bash
-export OPENRAM_HOME=/home/joselu/Universidad/Doctorado/OpenRAM/compiler
-export OPENRAM_TECH=/home/joselu/Universidad/Doctorado/OpenRAM/technology
-export PDK_ROOT=/home/joselu/tools/openram-pdk          # contiene sky130A/libs.tech
-# OpenROAD/yosys/sv2v/verilator ya están en el PATH del usuario
-export OPENROAD=/home/joselu/tools/flow/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
+export OPENRAM_HOME=$OPENRAM_DIR/compiler
+export OPENRAM_TECH=$OPENRAM_DIR/technology
+export PDK_ROOT=<ruta_del_pdk>           # contiene sky130A/libs.tech
+# OpenROAD/yosys/sv2v/verilator deben estar en el PATH (o ver flow_env.sh)
+export OPENROAD=$ORFS/tools/install/OpenROAD/bin/openroad
 ```
 
 ---
 
 ## 4. Generación de la SRAM con OpenRAM
 
-### 4.1 Problemas encontrados y correcciones aplicadas (estado de la máquina)
+### 4.1 Problemas encontrados y correcciones aplicadas
 
 El soporte sky130 de OpenRAM **no funciona "out-of-the-box"** con los repos disponibles aquí.
 Se detectaron y corrigieron los siguientes puntos (todo quedan reflejados en el script
@@ -168,7 +175,7 @@ Se detectaron y corrigieron los siguientes puntos (todo quedan reflejados en el 
 1. **Celdas duras del PDK ausentes.** El tech file sky130 de OpenRAM (`tech_cypress_cell.py`)
    referencia las celdas `sky130_fd_bd_sram__*` (bitcell, replica, dummy, colend/rowend,
    corners, wlstraps, DFF, decoders NAND, sense amp, write driver). Esas celdas están en el PDK
-   `/home/joselu/tools/openram-pdk/sky130_fd_bd_sram/cells/`, pero OpenRAM las busca en
+   `$PDK_ROOT/sky130_fd_bd_sram/cells/`, pero OpenRAM las busca en
    `technology/sky130/{sp_lib,gds_lib,lvs_lib}/`. El script copia las 29 celdas necesarias.
 
 2. **Orden de pines Spice.** Varias celdas del PDK declaran los pines del `.subckt` en un orden
@@ -219,7 +226,7 @@ Archivo: `configs/openram/sky130_sram_4kbyte_1rw_32x1024_8_xheep.py`
 **Fase 1 — analítica (sin magic/ngspice, sin sudo):**
 
 ```bash
-cd /home/joselu/Universidad/Doctorado/mem_compilation
+cd "$BASE"
 ./scripts/generar_sram_openram.sh
 ```
 
@@ -321,16 +328,16 @@ El target FuseSOC `asic_yosys_synthesis` (en `core-v-mini-mcu.core`):
 ### 5.2 Pasos (script `scripts/synth_xheep_sky130.sh`)
 
 ```bash
-cd /home/joselu/Universidad/Doctorado/mem_compilation
+cd "$BASE"
 ./scripts/synth_xheep_sky130.sh
 ```
 
 Que equivale a, dentro de `../x-heep`:
 
 ```bash
-PY=python3 make venv                       # 1) entorno FuseSOC (ya creado en esta máquina)
+PY=python3 make venv                       # 1) entorno FuseSOC
 mkdir -p flow
-ln -s /home/joselu/tools/flow/OpenROAD-flow-scripts flow/OpenROAD-flow-scripts   # 2) ORFS
+ln -s "$ORFS" flow/OpenROAD-flow-scripts                     # 2) ORFS
 make openroad-sky130                       # 3) síntesis
 ```
 
@@ -390,13 +397,13 @@ fst2vcd waveform.fst waveform.vcd
 3. **Anotar actividad y reportar potencia** con `scripts/estimate_power.sh`:
 
 ```bash
-ORFS=/home/joselu/tools/flow/OpenROAD-flow-scripts
+# $BASE, $XHEEP y $ORFS según la convención del §3.3
 ./scripts/estimate_power.sh \
-    -n  ../x-heep/build/.../results/synthesis/xheep_synth.v \
+    -n  $XHEEP/build/.../results/synthesis/xheep_synth.v \
     -l  $ORFS/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib \
-    -l  ../x-heep/hw/asic/sky130/sky130_sram_4kbyte_1rw_32x1024_8_TT_1p8V_25C.lib \
-    -s  ../x-heep/hw/asic/sky130/constraint.sdc \
-    -v  ../x-heep/build/.../sim-verilator/waveform.vcd \
+    -l  $XHEEP/hw/asic/sky130/sky130_sram_4kbyte_1rw_32x1024_8_TT_1p8V_25C.lib \
+    -s  $XHEEP/hw/asic/sky130/constraint.sdc \
+    -v  $XHEEP/build/.../sim-verilator/waveform.vcd \
     -S  TOP/testharness \
     -t  core_v_mini_mcu \
     -o  power_hello_world
@@ -458,9 +465,9 @@ máquina basta con clonar el repo, ejecutar `scripts/setup_venv.sh` y, si las ru
 autodetectan, exportar las variables correspondientes.
 
 ```bash
-BASE=/home/joselu/Universidad/Doctorado/mem_compilation
-XHEEP=/home/joselu/Universidad/Doctorado/x-heep
-ORFS=/home/joselu/tools/flow/OpenROAD-flow-scripts
+BASE=~/mem_compilation                 # raíz de este repo (ajustar a tu caso)
+XHEEP=~/x-heep                         # checkout de x-heep
+ORFS=~/OpenROAD-flow-scripts           # OpenROAD-flow-scripts
 
 # (opcional) fijar rutas a mano si la autodeteccion no alcanza:
 # export OPENRAM_DIR=... PDK_ROOT=... BD_SRAM_DIR=... XHEEP_DIR=... ORFS_DIR=...
@@ -522,8 +529,8 @@ plano: `ps -ef | grep -E "sram_compiler|openroad|yosys|_heartbeat" | grep -v gre
 4. **La `.lib` del repo de X-HEEP es de una generación antigua** (`din0[31:0]`, sin `spare_wen0`,
    `addr0[10:0]`): debe sustituirse por la generada (sección 4.5).
 
-5. **Nix:** OpenRAM 1.2.50 intenta usar Nix para su toolchain; en esta máquina el daemon no
-   está disponible → `use_nix = False` (parche en el script de setup).
+5. **Nix:** OpenRAM 1.2.50 intenta usar Nix para su toolchain; si el daemon de Nix no está
+   disponible → `use_nix = False` (parche en el script de setup).
 
 6. **Anotación de actividad VCD↔netlist:** parcial por los renombrados de Yosys; revisar con
    `report_activity_annotation`. La potencia de fuga es exacta (no depende de actividad); la
@@ -597,10 +604,10 @@ está excluido del control de versiones; se crea con `scripts/setup_venv.sh`.
 
 ### Referencias
 
-- X-HEEP: `../x-heep` (docs: `docs/source/ASIC/asic.md`, `docs/source/How_to/ImplementASIC.md`)
-- OpenRAM: `../OpenRAM` (v1.2.50), configs de ejemplo: `macros/sram_configs/sky130_*.py`
-- PDK SRAM cells: `/home/joselu/tools/openram-pdk/sky130_fd_bd_sram`
-- PDK sky130A/B: `/home/joselu/tools/openram-pdk/sky130A`, `sky130B`
-- ORFS: `/home/joselu/tools/flow/OpenROAD-flow-scripts` (plataformas `sky130hd`, `sky130ram`)
-- Paper OpenRAM: `../OpenRAM/OpenRAM_ICCAD_2016_paper.pdf`
+- X-HEEP: `$XHEEP` (docs: `docs/source/ASIC/asic.md`, `docs/source/How_to/ImplementASIC.md`)
+- OpenRAM: `$OPENRAM_DIR` (v1.2.50), configs de ejemplo: `macros/sram_configs/sky130_*.py`
+- PDK SRAM cells: `$BD_SRAM_DIR` (= `$PDK_ROOT/sky130_fd_bd_sram`)
+- PDK sky130A/B: `$PDK_ROOT/sky130A`, `$PDK_ROOT/sky130B`
+- ORFS: `$ORFS_DIR` (plataformas `sky130hd`, `sky130ram`)
+- Paper OpenRAM: `$OPENRAM_DIR/OpenRAM_ICCAD_2016_paper.pdf`
 - X-HEEP paper: arXiv:2401.05548
