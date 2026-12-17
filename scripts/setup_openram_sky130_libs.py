@@ -42,7 +42,7 @@ Problema que resuelve:
      3. Candidatos habituales (~/.openram-pdk, ~/tools/openram-pdk, etc.)
 
    Si falta sky130_fd_bd_sram, descargala con:
-     git clone https://github.com/google/skywater-pdk-libs-sky130_fd_bd_sram
+     git clone https://github.com/vlsida/sky130_fd_bd_sram
 """
 
 import os
@@ -92,10 +92,12 @@ BD_SRAM_DIR = _resolve_dir(2, "BD_SRAM_DIR",
                                os.path.join(os.environ.get("PDK_ROOT", ""), "sky130_fd_bd_sram"),
                                "~/tools/openram-pdk/sky130_fd_bd_sram",
                                "~/openram-pdk/sky130_fd_bd_sram",
+                               "~/sky130_fd_bd_sram",
                                "~/skywater-pdk-libs-sky130_fd_bd_sram",
                            ],
                            hint="Descarga la libreria con: git clone "
-                                "https://github.com/google/skywater-pdk-libs-sky130_fd_bd_sram  "
+                                "https://github.com/vlsida/sky130_fd_bd_sram  "
+                                "(el fork que espera el tech sky130 de OpenRAM)  "
                                 "y exporta BD_SRAM_DIR=<ruta>.")
 
 TECH_DIR = os.path.join(OPENRAM_DIR, "technology", "sky130")

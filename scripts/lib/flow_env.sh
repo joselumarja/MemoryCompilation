@@ -61,7 +61,7 @@ _fe_find() {
     done
     _fe_log "ERROR: no se encuentra $__label."
     _fe_log "       $__hint"
-    _fe_log "       Fijela con: export $__label=<ruta>"
+    _fe_log "       Fijela con: export $__var=<ruta>"
     return 1
 }
 
@@ -94,10 +94,12 @@ if [[ -z "${BD_SRAM_DIR:-}" && -n "$PDK_ROOT" && -d "$PDK_ROOT/sky130_fd_bd_sram
     BD_SRAM_DIR="$PDK_ROOT/sky130_fd_bd_sram"
 fi
 _fe_find BD_SRAM_DIR "sky130_fd_bd_sram" \
-    "Descargala con: git clone https://github.com/google/skywater-pdk-libs-sky130_fd_bd_sram  y exporta BD_SRAM_DIR=<ruta>." \
+    "Descargala con: git clone https://github.com/vlsida/sky130_fd_bd_sram  (el fork
+       que espera el tech sky130 de OpenRAM) y exporta BD_SRAM_DIR=<ruta>." \
     "$PDK_ROOT/sky130_fd_bd_sram" \
     "$HOME/tools/openram-pdk/sky130_fd_bd_sram" \
     "$HOME/openram-pdk/sky130_fd_bd_sram" \
+    "$HOME/sky130_fd_bd_sram" \
     "$HOME/skywater-pdk-libs-sky130_fd_bd_sram" \
     "$REPO_DIR/../sky130_fd_bd_sram" \
     "$REPO_DIR/sky130_fd_bd_sram"

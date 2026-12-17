@@ -460,7 +460,7 @@ el flujo completo (secciones 4→6) los produce en `power_*.log`.
 `BD_SRAM_DIR`, `XHEEP_DIR`, `ORFS_DIR`, `OPENROAD`, venv de Python) con
 `scripts/lib/flow_env.sh`: primero variables de entorno, después una lista de ubicaciones
 habituales y, si algo falta, un mensaje con la instrucción exacta para obtenerlo (p. ej.
-`git clone https://github.com/google/skywater-pdk-libs-sky130_fd_bd_sram`). En otra
+`git clone https://github.com/vlsida/sky130_fd_bd_sram`). En otra
 máquina basta con clonar el repo, ejecutar `scripts/setup_venv.sh` y, si las rutas no se
 autodetectan, exportar las variables correspondientes.
 

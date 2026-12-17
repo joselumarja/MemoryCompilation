@@ -45,7 +45,7 @@ done
 RESULTS_DIR="${RESULTS_DIR:-$REPO_DIR/results}"
 CONFIG="$REPO_DIR/configs/openram/sky130_sram_4kbyte_1rw_32x1024_8_xheep.py"
 
-set_steps 7
+set_steps 8
 
 # --- 1) Resolucion portable del entorno ----------------------------------------
 step "Resolviendo rutas del flujo (flow_env.sh)"
@@ -77,11 +77,44 @@ log "    OPENRAM_TECH=$OPENRAM_TECH"
 log "    PDK_ROOT=$PDK_ROOT"
 log "    OPENRAM_XHEEP_RESULTS=$OPENRAM_XHEEP_RESULTS"
 
-# --- 4) Preparar librerias sky130_fd_bd_sram en el checkout de OpenRAM --------
+# --- 4) Validar el PDK (open_pdks) que exige el tech sky130 de OpenRAM ---------
+# technology/sky130/__init__.py comprueba estos tres ficheros AL IMPORTAR el
+# tech, incluso en modo analytica; si falta uno, OpenRAM aborta con un
+# SystemError críptico. Mejor fallar aqui con instrucciones claras.
+step "Validando PDK open_pdks requerido por OpenRAM"
+if [[ -z "$PDK_ROOT" ]]; then
+    log "ERROR: PDK_ROOT no esta fijado ni se ha podido autodetectar."
+    log "       Exporta PDK_ROOT=<raiz del PDK con sky130A/libs.tech> (open_pdks)."
+    exit 1
+fi
+_pdk_missing=0
+for rel in sky130A/libs.tech/ngspice/sky130.lib.spice \
+           sky130A/libs.tech/magic/sky130A.magicrc \
+           sky130A/libs.tech/netgen/setup.tcl; do
+    if [[ -f "$PDK_ROOT/$rel" ]]; then
+        log "    OK: $rel"
+    else
+        log "    FALTA: $PDK_ROOT/$rel"
+        _pdk_missing=1
+    fi
+done
+if [[ $_pdk_missing -ne 0 ]]; then
+    log "ERROR: el PDK en $PDK_ROOT esta incompleto."
+    log "       El tech sky130 de OpenRAM necesita esos ficheros incluso en modo analytica."
+    log "       Soluciones:"
+    log "       - copiar los directorios ngspice/, magic/ y netgen/ de una"
+    log "         instalacion open_pdks completa (p.ej. desde otra maquina que funcione):"
+    log "         rsync -av origen:/ruta/openram-pdk/sky130A/libs.tech/ \\"
+    log "               $PDK_ROOT/sky130A/libs.tech/"
+    log "       - o reinstalar open_pdks con soporte ngspice/magic/netgen."
+    exit 1
+fi
+
+# --- 5) Preparar librerias sky130_fd_bd_sram en el checkout de OpenRAM --------
 step "Preparando librerias del PDK sky130_fd_bd_sram en OpenRAM"
 run "setup librerias OpenRAM" "$VENV_PY" "$SCRIPT_DIR/setup_openram_sky130_libs.py"
 
-# --- 5) Comprobaciones especificas de la fase ----------------------------------
+# --- 6) Comprobaciones especificas de la fase ----------------------------------
 step "Comprobando modo de generacion: $MODE"
 EXTRA_OPTS=""
 if [ "$MODE" = "complete" ]; then
@@ -109,12 +142,12 @@ else
 fi
 [ -f "$CONFIG" ] || { log "ERROR: no existe la config: $CONFIG"; exit 1; }
 
-# --- 6) Ejecutar el compilador OpenRAM (largo: ~8 min analytica; horas completo) ---
+# --- 7) Ejecutar el compilador OpenRAM (largo: ~8 min analytica; horas completo) ---
 step "Compilando el macro SRAM con OpenRAM (modo $MODE)"
 run "sram_compiler ($MODE)" bash -c \
     "cd '$OPENRAM_DIR' && exec '$VENV_PY' sram_compiler.py $EXTRA_OPTS '$CONFIG'"
 
-# --- 7) Resumen de salidas ------------------------------------------------------
+# --- 8) Resumen de salidas ------------------------------------------------------
 step "Resumen de archivos generados"
 MACRO_DIR="$RESULTS_DIR/sky130_sram_4kbyte_1rw_32x1024_8"
 log "    Directorio: $MACRO_DIR"

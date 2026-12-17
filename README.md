@@ -26,8 +26,8 @@ decisiones de flujo, problemas_known y limitaciones) está en [`docs/INFORME.md`
   o fíjalas con variables de entorno):
   - **OpenRAM** (`OPENRAM_DIR`) — https://github.com/VLSIDA/OpenRAM
   - **PDK sky130** (`PDK_ROOT`, con `sky130A/libs.tech`)
-  - **sky130_fd_bd_sram** (`BD_SRAM_DIR`) — celdas duras del PDK:
-    `git clone https://github.com/google/skywater-pdk-libs-sky130_fd_bd_sram`
+  - **sky130_fd_bd_sram** (`BD_SRAM_DIR`) — celdas duras del PDK (fork que espera el
+    tech sky130 de OpenRAM): `git clone https://github.com/vlsida/sky130_fd_bd_sram`
   - **x-heep** (`XHEEP_DIR`) para integración/síntesis del chip
   - **OpenROAD-flow-scripts** (`ORFS_DIR`) para síntesis/STA/potencia
   - Fase analítica de OpenRAM: solo Python (numpy/scipy/scikit-learn — los instala
