@@ -1,0 +1,57 @@
+# =============================================================================
+# .gitignore — mem_compilation (flujo SRAM X-HEEP / SkyWater 130 nm / OpenRAM)
+#
+# Principio: solo se versionan FUENTES (scripts, configs, docs). Todo lo
+# generable (artefactos de OpenRAM/Yosys/OpenROAD, logs, entornos virtuales,
+# basuras de editor) se excluye. Las excepciones con '!' conservan en el repo
+# los placeholders minimos (.gitkeep) para que los directorios generados
+# existan al clonar (results/, logs/).
+#
+# Nota de gitignore: para poder re-incluir un fichero dentro de un directorio
+# ignorado hay que ignorar con 'dir/*' (contenido) y no con 'dir/' (directorio
+# completo), porque git no re-include ficheros de directorios excluidos en
+# bloque.
+# =============================================================================
+
+# --- Entornos virtuales de Python ---------------------------------------------
+.venv/
+venv/
+env/
+
+# --- Python: basuras -----------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Artefactos generados (OpenRAM, sintesis, STA/potencia) -------------------
+# Se regeneran con los scripts; no tienen sentido en el repo.
+# Excepcion: conservar el placeholder .gitkeep para que el directorio exista al clonar.
+results/*
+!results/.gitkeep
+
+# --- Logs de ejecucion ----------------------------------------------------------
+# Excepcion: conservar el placeholder .gitkeep.
+logs/*
+!logs/.gitkeep
+
+# --- Directorios de build/toolchain (por si el repo se usa como workspace) -----
+build/
+
+# --- Ficheros grandes transitorios de simulacion/STA ------------------------------
+*.vcd
+*.fst
+*.trn
+
+# --- Ficheros de editor / SO / backups ------------------------------------------
+*~
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+*.bak
+*.bak_*
+*.orig
+*.rej
