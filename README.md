@@ -1,4 +1,4 @@
-# mem_compilation — SRAM 4 KiB para X-HEEP en SkyWater 130 nm (OpenRAM)
+# SRAM 4 KiB para X-HEEP en SkyWater 130 nm (OpenRAM)
 
 Repositorio con el flujo completo para **generar, integrar y estimar la potencia de la
 memoria SRAM del SoC RISC-V [X-HEEP](https://github.com/pulp-platform/x-heep)** en el PDK
